@@ -187,6 +187,7 @@ jobs:
         cp $d/tm-remote.ico res/tray-icon.ico
         cp $d/tm-remote.ico flutter/windows/runner/resources/app_icon.ico
         cp $d/tm-logo-512.png flutter/assets/icon.png
+        python3 $d/tm-patch.py
     - name: Build rustdesk
       run: |
         # Windows: build RustDesk

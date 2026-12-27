@@ -1078,6 +1078,25 @@ class FfiModel with ChangeNotifier {
   showMsgBox(SessionID sessionId, String type, String title, String text,
       String link, bool hasRetry, OverlayDialogManager dialogManager,
       {bool? hasCancel}) async {
+    final message = text.toLowerCase();
+    if (isWindows && message.contains('public server') &&
+        (message.contains('log in before connecting') ||
+         message.contains('please log in first'))) {
+      _timer?.cancel();
+      _timer = null;
+      var opened = false;
+      try {
+        final reply = await rustDeskWinManager.call(
+            WindowType.Main, 'tmOperatorSignIn', '');
+        opened = reply.result == true;
+      } catch (_) {}
+      if (parent.target == null) return;
+      msgBox(sessionId, 'error', 'Sign in', opened
+          ? 'Sign in on the main window, then connect again.'
+          : 'Open Settings and sign in to your account, then connect again.',
+          '', dialogManager);
+      return;
+    }
     final noteAllowed = parent.target != null &&
         allowAskForNoteAtEndOfConnection(parent.target, false) &&
         (title == "Connection Error" || type == "restarting");

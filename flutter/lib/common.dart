@@ -3813,12 +3813,12 @@ Widget loadPowered(BuildContext context) {
     child: GestureDetector(
       onTap: () {
         launchUrl(Uri.parse(
-            'https://github.com/nsarohatradingmathemetics-ai/rustdesk'));
+            'https://tradingmathematics.com/remote/'));
       },
       child: Opacity(
           opacity: 0.5,
           child: Text(
-            translate("powered_by_me"),
+            'TM Remote · Support',
             overflow: TextOverflow.clip,
             style: Theme.of(context)
                 .textTheme

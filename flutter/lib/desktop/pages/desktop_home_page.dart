@@ -17,6 +17,7 @@ import 'package:flutter_hbb/mcp/mcp_manager.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
+import '../../common/widgets/login.dart' show loginDialog;
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
 import 'package:flutter_hbb/utils/platform_channel.dart';
 import 'package:get/get.dart';
@@ -280,8 +281,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     label: const Text('End support and exit')),
                   const Text('Minimizing keeps the app open.', style: TextStyle(color: navy, fontSize: 12)),
                 ]),
-                TextButton(onPressed: () => launchUrl(Uri.parse('https://github.com/nsarohatradingmathemetics-ai/rustdesk')),
-                  child: const Text('Based on RustDesk · Source code', style: TextStyle(color: Color(0xFF49647C), fontSize: 12))),
+                TextButton(onPressed: () => launchUrl(Uri.parse('https://tradingmathematics.com/remote/')),
+                  child: const Text('TM Remote support', style: TextStyle(color: Color(0xFF49647C), fontSize: 12))),
               ]),
             )),
           ),
@@ -917,6 +918,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     rustDeskWinManager.setMethodHandler((call, fromWindowId) async {
       if (!isChattyMethod(call.method)) {
         debugPrint("[Main] call ${call.method} from window $fromWindowId");
+      }
+      if (call.method == 'tmOperatorSignIn') {
+        await windowOnTop(null);
+        loginDialog();
+        return true;
       }
       if (call.method == kWindowMainWindowOnTop) {
         windowOnTop(null);

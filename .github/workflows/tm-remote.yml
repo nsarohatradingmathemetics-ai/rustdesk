@@ -1,6 +1,19 @@
 name: Build TM Remote
 'on':
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      id_server:
+        description: Self-hosted RustDesk ID server (hostname, optionally with port)
+        type: string
+        required: true
+      relay_server:
+        description: Relay hostname and port if different from the ID server default
+        type: string
+        required: false
+      public_key:
+        description: Server public key from id_ed25519.pub
+        type: string
+        required: true
 env:
   SCITER_RUST_VERSION: '1.75'
   RUST_VERSION: '1.75'
@@ -47,6 +60,9 @@ jobs:
     runs-on: ${{ matrix.job.os }}
     env:
       MSI_PLATFORM: ${{ matrix.job.arch == 'aarch64' && 'ARM64' || 'x64' }}
+      TM_REMOTE_ID_SERVER: ${{ inputs.id_server }}
+      TM_REMOTE_RELAY_SERVER: ${{ inputs.relay_server }}
+      TM_REMOTE_PUBLIC_KEY: ${{ inputs.public_key }}
     strategy:
       fail-fast: false
       matrix:
@@ -269,9 +285,23 @@ jobs:
         popd
         mkdir -p SignOutput
         mv target/release/rustdesk-portable-packer.exe SignOutput/TM-Remote.exe
+    - name: Build per-user Windows setup
+      shell: powershell
+      run: |
+        $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+        if (!(Test-Path -LiteralPath $nsis)) {
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+        }
+        $app = Join-Path $env:GITHUB_WORKSPACE 'SignOutput\TM-Remote.exe'
+        $setup = Join-Path $env:GITHUB_WORKSPACE 'SignOutput\TM-Remote-Setup.exe'
+        & $nsis "/DTM_REMOTE_EXE=$app" "/DTM_REMOTE_SETUP=$setup" 'installer\tm-remote.nsi'
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup)) { throw 'TM Remote setup build failed' }
     - name: Save TM Remote
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: TM-Remote-Windows
-        path: SignOutput/TM-Remote.exe
+        path: |
+          SignOutput/TM-Remote.exe
+          SignOutput/TM-Remote-Setup.exe
         if-no-files-found: error

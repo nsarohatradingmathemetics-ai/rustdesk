@@ -30,6 +30,11 @@ pub(crate) fn apply_tm_support_settings() {
         hard.insert(key.to_owned(), "Y".to_owned());
     }
     drop(hard);
+    {
+        let mut display = config::DEFAULT_DISPLAY_SETTINGS.write().unwrap();
+        display.insert(keys::OPTION_VIEW_STYLE.to_owned(), "adaptive".to_owned());
+        display.insert(keys::OPTION_IMAGE_QUALITY.to_owned(), "best".to_owned());
+    }
     let mut fixed = config::OVERWRITE_SETTINGS.write().unwrap();
     for (key, value) in [
         ("approve-mode", "click"),
@@ -38,6 +43,17 @@ pub(crate) fn apply_tm_support_settings() {
         ("allow-hide-cm", "N"),
     ] {
         fixed.insert(key.to_owned(), value.to_owned());
+    }
+    if let (Some(server), Some(key)) = (
+        option_env!("TM_REMOTE_ID_SERVER"),
+        option_env!("TM_REMOTE_PUBLIC_KEY"),
+    ) {
+        fixed.insert("custom-rendezvous-server".to_owned(), server.to_owned());
+        fixed.insert("key".to_owned(), key.to_owned());
+        fixed.insert(
+            "relay-server".to_owned(),
+            option_env!("TM_REMOTE_RELAY_SERVER").unwrap_or_default().to_owned(),
+        );
     }
 }
 

@@ -1,5 +1,28 @@
 """Check the TM Windows source and logo before the portable build."""
 from pathlib import Path
+import base64
+import binascii
+import os
+import re
+
+def validate_endpoint(value):
+    host, separator, port = value.partition(':')
+    if (not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?', host)
+            or len(host) > 253 or '..' in host
+            or host.lower() == 'rustdesk.com' or host.lower().endswith('.rustdesk.com')
+            or separator and (not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535)):
+        raise SystemExit('Enter a self-hosted RustDesk server hostname or IPv4 address with an optional port.')
+
+validate_endpoint(os.environ.get('TM_REMOTE_ID_SERVER', ''))
+relay = os.environ.get('TM_REMOTE_RELAY_SERVER', '')
+if relay:
+    validate_endpoint(relay)
+try:
+    key = base64.b64decode(os.environ.get('TM_REMOTE_PUBLIC_KEY', ''), validate=True)
+except (ValueError, binascii.Error):
+    key = b''
+if len(key) != 32:
+    raise SystemExit('Enter the server public key from id_ed25519.pub.')
 
 required = {
     'src/core_main.rs': ['apply_tm_support_settings();', '("approve-mode", "click")',

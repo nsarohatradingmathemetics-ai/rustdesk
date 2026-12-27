@@ -1,6 +1,6 @@
 <?php
-// Place the reviewed Windows artifact next to index.php after building it.
-$download = is_file(__DIR__ . '/TM-Remote.exe') ? 'TM-Remote.exe' : null;
+// Publish this installer after testing it against the private relay.
+$download = is_file(__DIR__ . '/TM-Remote-Setup.exe') ? 'TM-Remote-Setup.exe' : null;
 $websites = [
     'Market Geometry' => 'https://marketgeometry.in',
     'Trading Mathematics' => 'https://tradingmathematics.com',

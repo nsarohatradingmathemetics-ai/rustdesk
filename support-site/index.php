@@ -172,7 +172,8 @@ footer { background: #fff; border-top: 1px solid var(--line); color: var(--muted
           </nav>
           <a class="button primary" href="<?= e(contact($whatsapp[0], $product)) ?>">Arrange support on WhatsApp <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="ms-quick-assist:">Open Quick Assist · Windows <span aria-hidden="true">↗</span></a>
-          <p class="download-note">Screen sharing and control. If the app does not open, press <strong>Ctrl + Windows + Q</strong> or <a href="<?= e($quickAssistStore) ?>">install Quick Assist</a>.</p>
+          <p class="download-note">If your browser asks, choose <strong>Open Quick Assist</strong>. Enter the six-digit code from support and select <strong>Allow</strong> when prompted.</p>
+          <p class="download-note">Try <strong>Ctrl + Windows + Q</strong> if the button does not open the app. If needed, <a href="<?= e($quickAssistStore) ?>">install Quick Assist</a>.</p>
           <?php if ($download): ?>
             <a class="button secondary" download href="<?= e($download) ?>">Download TM Remote Setup · Windows <span aria-hidden="true">↓</span></a>
             <p class="download-note">Screen control and file transfer. Open setup to install and launch the app.</p>

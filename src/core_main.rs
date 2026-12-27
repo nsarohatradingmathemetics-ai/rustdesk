@@ -26,8 +26,11 @@ macro_rules! my_println{
 #[cfg(windows)]
 pub(crate) fn apply_tm_support_settings() {
     let mut hard = config::HARD_SETTINGS.write().unwrap();
-    for key in ["disable-account", "disable-installation", "disable-ab"] {
+    for key in ["disable-installation", "disable-ab"] {
         hard.insert(key.to_owned(), "Y".to_owned());
+    }
+    if option_env!("TM_REMOTE_PUBLIC_TEST") != Some("true") {
+        hard.insert("disable-account".to_owned(), "Y".to_owned());
     }
     drop(hard);
     {
@@ -48,12 +51,14 @@ pub(crate) fn apply_tm_support_settings() {
         option_env!("TM_REMOTE_ID_SERVER"),
         option_env!("TM_REMOTE_PUBLIC_KEY"),
     ) {
-        fixed.insert("custom-rendezvous-server".to_owned(), server.to_owned());
-        fixed.insert("key".to_owned(), key.to_owned());
-        fixed.insert(
-            "relay-server".to_owned(),
-            option_env!("TM_REMOTE_RELAY_SERVER").unwrap_or_default().to_owned(),
-        );
+        if !server.is_empty() && !key.is_empty() {
+            fixed.insert("custom-rendezvous-server".to_owned(), server.to_owned());
+            fixed.insert("key".to_owned(), key.to_owned());
+            fixed.insert(
+                "relay-server".to_owned(),
+                option_env!("TM_REMOTE_RELAY_SERVER").unwrap_or_default().to_owned(),
+            );
+        }
     }
 }
 

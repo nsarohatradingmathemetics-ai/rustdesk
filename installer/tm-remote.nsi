@@ -15,6 +15,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !define MUI_ICON "..\.github\workflows\tm-remote.ico"
+!define MUI_UNICON "..\.github\workflows\tm-remote.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\TM-Remote.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open TM Remote"
 !define MUI_FINISHPAGE_LINK "Trading Mathematics Remote Support"
@@ -32,6 +33,7 @@ Section "Install"
   SetOutPath "$INSTDIR"
   File /oname=TM-Remote.exe "${TM_REMOTE_EXE}"
   CreateShortcut "$SMPROGRAMS\TM Remote.lnk" "$INSTDIR\TM-Remote.exe"
+  CreateShortcut "$DESKTOP\TM Remote.lnk" "$INSTDIR\TM-Remote.exe" "" "$INSTDIR\TM-Remote.exe" 0
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TMRemote" "DisplayName" "TM Remote"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TMRemote" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -48,6 +50,7 @@ Section "Uninstall"
     MessageBox MB_OK|MB_ICONEXCLAMATION "Close TM Remote before uninstalling."
     Abort
   Delete "$SMPROGRAMS\TM Remote.lnk"
+  Delete "$DESKTOP\TM Remote.lnk"
   Delete "$INSTDIR\Uninstall.exe"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TMRemote"
   RMDir "$INSTDIR"

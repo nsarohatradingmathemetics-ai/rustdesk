@@ -20,6 +20,7 @@ import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
 import 'package:flutter_hbb/utils/platform_channel.dart';
 import 'package:get/get.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
@@ -227,7 +228,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 const Text('Get help on your screen', style: TextStyle(
                   color: navy, fontSize: 23, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 5),
-                const Text('No sign-in needed. You approve each request.',
+                const Text('You approve each incoming request.',
                     style: TextStyle(color: Color(0xFF49647C))),
                 const SizedBox(height: 14),
                 Wrap(spacing: 8, runSpacing: 6, children: [
@@ -571,6 +572,24 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     }
     if (systemError.isNotEmpty) {
       return buildInstallCard("", systemError, "", () {});
+    }
+
+    if (isWindows && bind.isDisableInstallation()) {
+      final installedExe = File(p.join(
+        Platform.environment['LOCALAPPDATA'] ?? '',
+        'Programs', 'TM Remote', 'TM-Remote.exe',
+      ));
+      if (!installedExe.existsSync()) {
+        return buildInstallCard(
+          "", "Install TM Remote for this Windows account.", "Install",
+          () async {
+            final setup = Uri.parse(
+              'https://tradingmathematics.com/remote/TM-Remote-Setup.exe',
+            );
+            await launchUrl(setup, mode: LaunchMode.externalApplication);
+          },
+        );
+      }
     }
 
     if (isWindows && !bind.isDisableInstallation()) {

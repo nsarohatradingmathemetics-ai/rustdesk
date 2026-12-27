@@ -16,12 +16,15 @@ $products = [
 $selection = $_GET['product'] ?? '';
 $product = is_string($selection) && isset($products[$selection]) ? $selection : array_key_first($products);
 
-function contact($number, $product) {
-    $message = "Hello, I need help with $product. When can we arrange a support session?";
+function contact($number, $product, $tool = null) {
+    $message = $tool
+        ? "Hello, I need a $tool session for $product. Could you send me an invitation?"
+        : "Hello, I need help with $product. When can we arrange a support session?";
     return 'https://wa.me/91' . $number . '?text=' . rawurlencode($message);
 }
 
 $quickAssistStore = 'https://apps.microsoft.com/detail/9p7bp5vnwkx5';
+$ultraViewerDownload = 'https://www.ultraviewer.net/en/download.html';
 $macHelp = 'https://support.apple.com/guide/messages/icht11883/mac';
 $steps = [
     ['Arrange a session', 'Pick your software and message the support team to agree on a time.'],
@@ -174,16 +177,29 @@ footer { background: #fff; border-top: 1px solid var(--line); color: var(--muted
           <a class="button secondary" href="ms-quick-assist:">Open Quick Assist · Windows <span aria-hidden="true">↗</span></a>
           <p class="download-note">If your browser asks, choose <strong>Open Quick Assist</strong>. Enter the six-digit code from support and select <strong>Allow</strong> when prompted.</p>
           <p class="download-note">Try <strong>Ctrl + Windows + Q</strong> if the button does not open the app. If needed, <a href="<?= e($quickAssistStore) ?>">install Quick Assist</a>.</p>
-          <?php if ($download): ?>
-            <a class="button secondary" download href="<?= e($download) ?>">Download TM Remote Setup · Windows <span aria-hidden="true">↓</span></a>
-            <p class="download-note">Screen control and file transfer. Open setup to install and launch the app.</p>
-          <?php else: ?>
-            <p class="download-note"><strong>TM Remote Setup</strong> · Windows release pending. Supports screen control and file transfer.</p>
-          <?php endif; ?>
+          <a class="button secondary" href="<?= e($ultraViewerDownload) ?>">Download UltraViewer · Windows <span aria-hidden="true">↗</span></a>
+          <p class="download-note">Use this option if support asks you to exchange files or inspect a folder. Share the ID and session password privately with the specialist.</p>
+          <a class="button secondary" href="#remote-downloads">TM Remote downloads <span aria-hidden="true">↓</span></a>
           <p class="download-note"><a href="#mac-support">Using a Mac?</a></p>
         </section>
       </div>
     </section>
+
+    <div id="remote-downloads" class="wrap guide" aria-label="TM Remote downloads">
+      <section class="card" aria-labelledby="remote-desktop-title">
+        <h2 id="remote-desktop-title">TM Remote Desktop</h2>
+        <p>Windows app for screen control and file transfer. Open it and share the support ID with the specialist.</p>
+        <?php if ($desktopPortable): ?>
+          <a class="button secondary" download href="<?= e($desktopPortable) ?>">Download TM Remote Desktop <span aria-hidden="true">↓</span></a>
+        <?php endif; ?>
+        <?php if ($desktopSetup): ?>
+          <a class="button secondary" download href="<?= e($desktopSetup) ?>">Download TM Remote Desktop Setup <span aria-hidden="true">↓</span></a>
+          <p class="download-note">The operator may need to sign in to connect.</p>
+        <?php else: ?>
+          <p class="download-note">Windows setup download is currently unavailable.</p>
+        <?php endif; ?>
+      </section>
+    </div>
 
     <section id="guide" class="wrap guide" aria-labelledby="guide-title">
       <h2 id="guide-title">How remote support works</h2>
@@ -198,7 +214,7 @@ footer { background: #fff; border-top: 1px solid var(--line); color: var(--muted
     <div class="wrap lower">
       <section id="help" aria-labelledby="help-title">
         <h2 id="help-title">Session help</h2>
-        <details><summary>Do I need an account for Quick Assist?</summary><p>Only the support specialist signs in. Customers enter a six-digit code and approve the request. The app offers text chat. Use TM Remote when the session needs file transfer.</p></details>
+        <details><summary>Do I need an account for Quick Assist?</summary><p>Only the support specialist signs in. Customers enter a six-digit code and approve the request. The app offers text chat. Use UltraViewer when the session needs file transfer.</p></details>
         <details id="mac-support" open><summary>Support on a Mac</summary><p>If both people use a Mac, use Screen Sharing through Messages with your Apple Accounts. Ask the support team whether a Mac is available. <a href="<?= e($macHelp) ?>">Apple’s screen sharing instructions</a></p></details>
         <details><summary>How do I fit the whole screen in TM Remote?</summary><p>Select Scale adaptive and Image quality → Best. Clear Follow remote cursor and Follow remote window focus if the view moves as you work.</p></details>
         <details><summary>How do I end the session?</summary><p>Select Leave in Quick Assist. In TM Remote, select Disconnect or close the main window.</p></details>

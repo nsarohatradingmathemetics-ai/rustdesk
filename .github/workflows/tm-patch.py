@@ -13,16 +13,22 @@ def validate_endpoint(value):
             or separator and (not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535)):
         raise SystemExit('Enter a self-hosted RustDesk server hostname or IPv4 address with an optional port.')
 
-validate_endpoint(os.environ.get('TM_REMOTE_ID_SERVER', ''))
+server = os.environ.get('TM_REMOTE_ID_SERVER', '')
 relay = os.environ.get('TM_REMOTE_RELAY_SERVER', '')
-if relay:
-    validate_endpoint(relay)
-try:
-    key = base64.b64decode(os.environ.get('TM_REMOTE_PUBLIC_KEY', ''), validate=True)
-except (ValueError, binascii.Error):
-    key = b''
-if len(key) != 32:
-    raise SystemExit('Enter the server public key from id_ed25519.pub.')
+public_key = os.environ.get('TM_REMOTE_PUBLIC_KEY', '')
+if os.environ.get('TM_REMOTE_PUBLIC_TEST') == 'true':
+    if server or relay or public_key:
+        raise SystemExit('Clear private server settings for a public test build.')
+else:
+    validate_endpoint(server)
+    if relay:
+        validate_endpoint(relay)
+    try:
+        key = base64.b64decode(public_key, validate=True)
+    except (ValueError, binascii.Error):
+        key = b''
+    if len(key) != 32:
+        raise SystemExit('Enter the server public key from id_ed25519.pub.')
 
 required = {
     'src/core_main.rs': ['apply_tm_support_settings();', '("approve-mode", "click")',

@@ -2,10 +2,14 @@ name: Build TM Remote
 'on':
   workflow_dispatch:
     inputs:
+      public_test:
+        description: Build for RustDesk public testing with operator sign-in
+        type: boolean
+        default: false
       id_server:
         description: Self-hosted RustDesk ID server (hostname, optionally with port)
         type: string
-        required: true
+        required: false
       relay_server:
         description: Relay hostname and port if different from the ID server default
         type: string
@@ -13,7 +17,7 @@ name: Build TM Remote
       public_key:
         description: Server public key from id_ed25519.pub
         type: string
-        required: true
+        required: false
 env:
   SCITER_RUST_VERSION: '1.75'
   RUST_VERSION: '1.75'
@@ -61,6 +65,7 @@ jobs:
     env:
       MSI_PLATFORM: ${{ matrix.job.arch == 'aarch64' && 'ARM64' || 'x64' }}
       TM_REMOTE_ID_SERVER: ${{ inputs.id_server }}
+      TM_REMOTE_PUBLIC_TEST: ${{ inputs.public_test }}
       TM_REMOTE_RELAY_SERVER: ${{ inputs.relay_server }}
       TM_REMOTE_PUBLIC_KEY: ${{ inputs.public_key }}
     strategy:
@@ -202,7 +207,9 @@ jobs:
         cp $d/tm-remote.ico res/icon.ico
         cp $d/tm-remote.ico res/tray-icon.ico
         cp $d/tm-remote.ico flutter/windows/runner/resources/app_icon.ico
-        cp $d/tm-logo-512.png flutter/assets/icon.png
+        for asset in icon logo logo_light logo_dark; do
+          cp "$d/tm-logo-512.png" "flutter/assets/$asset.png"
+        done
         python3 $d/tm-patch.py
     - name: Build rustdesk
       run: |

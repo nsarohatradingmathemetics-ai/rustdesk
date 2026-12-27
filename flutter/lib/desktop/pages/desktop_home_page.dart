@@ -88,11 +88,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       Align(
         alignment: Alignment.center,
-        child: loadLogo(),
+        child: isWindows
+            ? Padding(padding: const EdgeInsets.only(top: 22), child: loadIcon(62))
+            : loadLogo(),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (!isWindows && !isOutgoingOnly) buildPasswordBoard(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -179,11 +181,112 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  bool _supportHome = true;
+  String _product = 'TM-Charting';
+
   buildRightPane(BuildContext context) {
-    return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: ConnectionPage(),
+    if (!isWindows) return const ConnectionPage();
+    const navy = Color(0xFF103757);
+    const gold = Color(0xFFFFC354);
+    final contact = Uri.https('wa.me', '/918920932125', {
+      'text': 'Hello, I need help with $_product. When can we arrange a support session?',
+    });
+    Widget step(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(children: [
+        Icon(icon, size: 20, color: const Color(0xFF126B91)),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: const TextStyle(color: navy, fontSize: 14))),
+      ]),
     );
+    return Column(children: [
+      Container(
+        color: navy,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(children: [
+          loadIcon(34),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('TM Remote', overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold))),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: gold),
+            onPressed: () => setState(() => _supportHome = !_supportHome),
+            child: Text(_supportHome ? 'Connect to a PC' : 'Get support'),
+          ),
+        ]),
+      ),
+      Expanded(child: Stack(fit: StackFit.expand, children: [
+        ExcludeFocus(excluding: _supportHome, child: Offstage(offstage: _supportHome, child: const ConnectionPage())),
+        if (_supportHome) ColoredBox(
+          color: const Color(0xFFF3F7FC),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Center(child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 550),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Get help on your screen', style: TextStyle(
+                  color: navy, fontSize: 23, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 5),
+                const Text('No sign-in needed. You approve each request.',
+                    style: TextStyle(color: Color(0xFF49647C))),
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  for (final name in ['TM-Charting', 'Market Geometry'])
+                    ChoiceChip(label: Text(name), selected: _product == name,
+                      showCheckmark: false, selectedColor: navy, backgroundColor: Colors.white,
+                      labelStyle: TextStyle(color: _product == name ? Colors.white : navy),
+                      onSelected: (_) => setState(() => _product = name)),
+                ]),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFDCE6F0))),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    step(Icons.support_agent, 'Agree a time with the support team.'),
+                    step(Icons.badge_outlined, 'Give the specialist your ID on the left.'),
+                    step(Icons.verified_user_outlined, 'Accept only the request you expect. Never share passwords or OTPs.'),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 10, runSpacing: 6, children: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(backgroundColor: gold, foregroundColor: navy),
+                        icon: const Icon(Icons.chat_outlined, size: 17),
+                        label: const Text('WhatsApp support'),
+                        onPressed: () async {
+                          if (!await launchUrl(contact, mode: LaunchMode.externalApplication) && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: SelectableText('WhatsApp +91 8920932125')));
+                          }
+                        },
+                      ),
+                      for (final site in const {
+                        'Trading Mathematics': 'https://tradingmathematics.com',
+                        'Market Geometry': 'https://marketgeometry.in',
+                      }.entries)
+                        TextButton.icon(
+                          onPressed: () => launchUrl(Uri.parse(site.value), mode: LaunchMode.externalApplication),
+                          icon: const Icon(Icons.open_in_new, size: 15, color: navy),
+                          label: Text(site.key, style: const TextStyle(color: navy)),
+                        ),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
+                  OutlinedButton.icon(onPressed: () => windowManager.close(),
+                    icon: const Icon(Icons.power_settings_new, size: 18),
+                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFAB303B)),
+                    label: const Text('End support and exit')),
+                  const Text('Minimizing keeps the app open.', style: TextStyle(color: navy, fontSize: 12)),
+                ]),
+                TextButton(onPressed: () => launchUrl(Uri.parse('https://github.com/nsarohatradingmathemetics-ai/rustdesk')),
+                  child: const Text('Based on RustDesk · Source code', style: TextStyle(color: Color(0xFF49647C), fontSize: 12))),
+              ]),
+            )),
+          ),
+        ),
+      ])),
+    ]);
   }
 
   buildIDBoard(BuildContext context) {
@@ -402,7 +505,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    translate("Your Desktop"),
+                    isWindows ? 'Your support ID' : translate("Your Desktop"),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -413,7 +516,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
           if (!isOutgoingOnly)
             Text(
-              translate("desk_tip"),
+              isWindows ? 'Share your ID only with the specialist you contacted.' : translate("desk_tip"),
               overflow: TextOverflow.clip,
               style: Theme.of(context).textTheme.bodySmall,
             ),

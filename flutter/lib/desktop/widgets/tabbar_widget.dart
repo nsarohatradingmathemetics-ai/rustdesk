@@ -440,8 +440,24 @@ class _DesktopTabState extends State<DesktopTab>
     super.onWindowResized();
   }
 
+  bool _closingSupport = false;
+
   @override
   void onWindowClose() async {
+    if (isWindows && tabType == DesktopTabType.main) {
+      if (_closingSupport) return;
+      _closingSupport = true;
+      try {
+        await bind.mainOnMainWindowClose().timeout(const Duration(seconds: 1));
+        await _saveFrame(flush: true).timeout(const Duration(seconds: 1));
+        await rustDeskWinManager.closeAllSubWindows().timeout(const Duration(seconds: 2));
+      } catch (err) {
+        debugPrint('Closing support: $err');
+      } finally {
+        await windowManager.destroy();
+      }
+      return;
+    }
     mainWindowClose() async => await windowManager.hide();
     notMainWindowClose(WindowController windowController) async {
       if (controller.length != 0) {

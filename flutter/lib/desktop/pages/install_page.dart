@@ -165,6 +165,20 @@ class _InstallPageBodyState extends State<_InstallPageBody>
             children: [
               Text(translate('Installation'),
                   style: Theme.of(context).textTheme.headlineMedium),
+              if (isWindows)
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+                  loadIcon(36),
+                  TextButton.icon(
+                    icon: const Icon(Icons.open_in_new, size: 15),
+                    label: const Text('Trading Mathematics'),
+                    onPressed: () => launchUrlString('https://tradingmathematics.com'),
+                  ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.open_in_new, size: 15),
+                    label: const Text('Market Geometry'),
+                    onPressed: () => launchUrlString('https://marketgeometry.in'),
+                  ),
+                ]),
               Table(
                 columnWidths: const {
                   0: IntrinsicColumnWidth(),

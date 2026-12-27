@@ -23,6 +23,24 @@ macro_rules! my_println{
     };
 }
 
+#[cfg(windows)]
+pub(crate) fn apply_tm_support_settings() {
+    let mut hard = config::HARD_SETTINGS.write().unwrap();
+    for key in ["disable-account", "disable-installation", "disable-ab"] {
+        hard.insert(key.to_owned(), "Y".to_owned());
+    }
+    drop(hard);
+    let mut fixed = config::OVERWRITE_SETTINGS.write().unwrap();
+    for (key, value) in [
+        ("approve-mode", "click"),
+        ("verification-method", "use-temporary-password"),
+        ("allow-auto-update", "N"),
+        ("allow-hide-cm", "N"),
+    ] {
+        fixed.insert(key.to_owned(), value.to_owned());
+    }
+}
+
 pub enum CoreMainAction {
     StartUi(Vec<String>),
     ExitFailure(hbb_common::anyhow::Error),
@@ -58,6 +76,8 @@ pub fn core_main() -> Option<CoreMainAction> {
     }
     #[cfg(not(all(target_os = "linux", feature = "drm")))]
     crate::load_custom_client();
+    #[cfg(windows)]
+    apply_tm_support_settings();
     #[cfg(windows)]
     if !crate::platform::windows::bootstrap() {
         // return None to terminate the process
@@ -105,16 +125,18 @@ pub fn core_main() -> Option<CoreMainAction> {
         }
         i += 1;
     }
-    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    // TM Remote runs its listener in the visible Windows application only.
+    #[cfg(windows)]
+    if args.iter().any(|arg| matches!(arg.as_str(),
+        "--tray" | "--service" | "--server" | "--install-service" |
+        "--silent-install" | "--install" | "--start-service")) {
+        return None;
+    }
+    #[cfg(target_os = "linux")]
     if args.is_empty() {
         #[cfg(target_os = "linux")]
         let should_check_start_tray = crate::check_process("--server", false);
-        // We can use `crate::check_process("--server", false)` on Windows.
-        // Because `--server` process is the System user's process. We can't get the arguments in `check_process()`.
-        // We can assume that self service running means the server is also running on Windows.
-        #[cfg(target_os = "windows")]
-        let should_check_start_tray = crate::platform::is_self_service_running()
-            && crate::platform::is_cur_exe_the_installed();
+        // Windows support sessions do not require a tray process.
         if should_check_start_tray && !crate::check_process("--tray", true) {
             #[cfg(target_os = "linux")]
             hbb_common::allow_err!(crate::platform::check_autostart_config());
@@ -205,18 +227,7 @@ pub fn core_main() -> Option<CoreMainAction> {
         return try_send_by_dbus(args[0].clone()).map(CoreMainAction::StartUi);
     }
 
-    #[cfg(windows)]
-    if !crate::platform::is_installed()
-        && args.is_empty()
-        && _is_quick_support
-        && !_is_elevate
-        && !_is_run_as_system
-    {
-        use crate::portable_service::client;
-        if let Err(e) = client::start_portable_service(client::StartPara::Direct) {
-            log::error!("Failed to start portable service: {:?}", e);
-        }
-    }
+    // TM Remote never starts the portable service automatically.
     #[cfg(windows)]
     if !crate::platform::is_installed() && (_is_elevate || _is_run_as_system) {
         crate::platform::elevate_or_run_as_system(click_setup, _is_elevate, _is_run_as_system);

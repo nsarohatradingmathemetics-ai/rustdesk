@@ -188,7 +188,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildRightPane(BuildContext context) {
     if (!isWindows) return const ConnectionPage();
     const navy = Color(0xFF103757);
-    const gold = Color(0xFFFFC354);
+    const lightBlue = Color(0xFFC4EBFF);
     final contact = Uri.https('wa.me', '/918920932125', {
       'text': 'Hello, I need help with $_product. When can we arrange a support session?',
     });
@@ -210,7 +210,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           const Expanded(child: Text('TM Remote', overflow: TextOverflow.ellipsis,
             style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold))),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: gold),
+            style: TextButton.styleFrom(foregroundColor: lightBlue),
             onPressed: () => setState(() => _supportHome = !_supportHome),
             child: Text(_supportHome ? 'Connect to a PC' : 'Get support'),
           ),
@@ -250,7 +250,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     const SizedBox(height: 8),
                     Wrap(spacing: 10, runSpacing: 6, children: [
                       ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(backgroundColor: gold, foregroundColor: navy),
+                        style: ElevatedButton.styleFrom(backgroundColor: lightBlue, foregroundColor: navy),
                         icon: const Icon(Icons.chat_outlined, size: 17),
                         label: const Text('WhatsApp support'),
                         onPressed: () async {
@@ -751,10 +751,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
-                ],
+                colors: isWindows
+                    ? const [Color(0xFF0D2745), Color(0xFF145680)]
+                    : const [Color(0xFFE242BC), Color(0xFFF4727C)],
               )),
               padding: EdgeInsets.all(20),
               child: Column(
